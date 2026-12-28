@@ -3,6 +3,7 @@ import { horizonUrl } from "@/core/horizon/client";
 import {
   duplicatePageRecords,
   incompleteWindowPages,
+  multipleBumpOperations,
   provedBumpOperations,
   provedBumpRecords
 } from "@/features/transaction-sequence-gap-auditor/fixtures/boundary.fixture";
@@ -64,5 +65,19 @@ export const provedBumpHandlers = [
   ),
   http.get(horizonUrl("testnet", `/transactions/${provedBumpRecords[1]!.hash}/operations`), () =>
     HttpResponse.json(provedBumpOperations)
+  )
+];
+
+/** Honours the requested limit so a too-small page would miss the effective bump. */
+export const multipleBumpHandlers = [
+  provedBumpHandlers[0]!,
+  http.get(
+    horizonUrl("testnet", `/transactions/${provedBumpRecords[1]!.hash}/operations`),
+    ({ request }) => {
+      const limit = Number(new URL(request.url).searchParams.get("limit"));
+      return HttpResponse.json({
+        _embedded: { records: multipleBumpOperations._embedded.records.slice(0, limit) }
+      });
+    }
   )
 ];

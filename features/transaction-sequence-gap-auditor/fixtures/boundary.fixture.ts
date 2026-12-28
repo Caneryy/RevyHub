@@ -15,9 +15,21 @@ export const provedBumpOperations = {
       {
         type: "bump_sequence",
         source_account: accountId,
-        bump_to: "50",
+        bump_to: "49",
         transaction_hash: bumpHash
       }
+    ]
+  }
+};
+
+/** A full 100-operation transaction whose effective bump sits between lower, no-op bumps. */
+export const multipleBumpOperations = {
+  _embedded: {
+    records: [
+      { type: "bump_sequence", source_account: accountId, bump_to: "5" },
+      ...Array.from({ length: 97 }, () => ({ type: "payment", source_account: accountId })),
+      { type: "bump_sequence", source_account: accountId, bump_to: "49" },
+      { type: "bump_sequence", source_account: accountId, bump_to: "20" }
     ]
   }
 };

@@ -7,6 +7,7 @@ import {
   handlers,
   incompleteWindowHandlers,
   malformedHandler,
+  multipleBumpHandlers,
   notFoundHandler,
   provedBumpHandlers,
   rateLimitedHandler
@@ -56,6 +57,14 @@ describe("runTransactionSequenceGapAuditor", () => {
     if (!result.ok) return;
     expect(result.value.provedBumpCount).toBe(1);
     expect(result.value.gaps[0]?.kind).toBe("proved_bump");
+  });
+
+  it("uses the highest bump across all operations of a transaction", async () => {
+    server.use(...multipleBumpHandlers);
+    const result = await runTransactionSequenceGapAuditor({ accountId }, "testnet");
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.value.gaps[0]).toMatchObject({ kind: "proved_bump", bumpTo: "49" });
   });
 
   it("stops when Horizon repeats a full page", async () => {

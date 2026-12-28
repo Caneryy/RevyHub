@@ -1,6 +1,8 @@
 import type { StellarNetwork } from "@/core/network/types";
 
 export const PAGE_SIZE = 20;
+/** Stellar allows at most 100 operations per transaction. */
+export const MAX_OPERATIONS = 100;
 export const MAX_PAGES = 5;
 export const MAX_TRANSACTIONS = 100;
 export const REQUEST_TIMEOUT_MS = 15_000;

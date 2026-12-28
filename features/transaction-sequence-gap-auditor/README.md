@@ -14,8 +14,9 @@ the selected network.
 Transactions are ordered with `BigInt` sequence comparisons. Successful and failed
 transactions both consume source-account sequence numbers, but their counts remain
 separate. For each observed jump, the earlier successful transaction's operations are
-checked for a matching account-sourced `bump_sequence`. A jump is proved only when that
-operation's `bump_to` matches the next observed sequence.
+checked for a matching account-sourced `bump_sequence`. `bump_sequence` sets the
+account sequence to `bump_to`, so a jump is proved only when the next observed sequence is
+`bump_to + 1`. When a transaction has several bumps, the highest target is used.
 
 Reaching the five-page bound means older evidence may exist. A gap at that oldest
 boundary is therefore labelled `unexplained_truncated`; the tool does not claim that a
@@ -45,4 +46,4 @@ Muxed and contract addresses are rejected as unsupported variants.
 - 5 pages per audit
 - 100 unique transactions maximum
 - 15-second request timeout
-- 20 operations maximum for each candidate bump transaction
+- 100 operations for each candidate bump transaction, the Stellar per-transaction maximum

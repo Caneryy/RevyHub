@@ -22,11 +22,18 @@ describe("classifyGaps", () => {
 
   it("proves a matching bump", () => {
     const records = evidence(["10", "50"]);
-    expect(classifyGaps(records, new Map([[records[0]!.hash, "50"]]))[0]).toMatchObject({
+    expect(classifyGaps(records, new Map([[records[0]!.hash, "49"]]))[0]).toMatchObject({
       kind: "proved_bump",
       missingCount: "39",
-      bumpTo: "50"
+      bumpTo: "49"
     });
+  });
+
+  it.each(["48", "50"])("does not prove a bump to %s when the next sequence is 50", (bumpTo) => {
+    const records = evidence(["10", "50"]);
+    expect(classifyGaps(records, new Map([[records[0]!.hash, bumpTo]]))[0]?.kind).toBe(
+      "unexplained"
+    );
   });
 
   it("separates unexplained and truncated boundary gaps", () => {

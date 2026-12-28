@@ -10,7 +10,7 @@ import {
 } from "@/features/transaction-sequence-gap-auditor/lib/transactionSequenceGapAuditor.errors";
 import {
   INT64_MAX,
-  PAGE_SIZE,
+  MAX_OPERATIONS,
   REQUEST_TIMEOUT_MS,
   type AuditorInput,
   type AuditorResult,
@@ -39,7 +39,7 @@ async function fetchBumpTarget(
   signal: AbortSignal
 ): Promise<string | null> {
   const response = await fetch(
-    horizonUrl(network, `/transactions/${transaction.hash}/operations`, { limit: PAGE_SIZE }),
+    horizonUrl(network, `/transactions/${transaction.hash}/operations`, { limit: MAX_OPERATIONS }),
     { signal, headers: { Accept: "application/json" } }
   );
   if (!response.ok) throw new HorizonResponseError(response.status);
@@ -48,10 +48,12 @@ async function fetchBumpTarget(
   if (!Array.isArray(records)) {
     throw new PageDecodeError("malformed_data");
   }
-  if (records.length > PAGE_SIZE) {
+  if (records.length > MAX_OPERATIONS) {
     throw new PageDecodeError("too_large");
   }
 
+  // Lower bumps are no-ops on Stellar, so the highest target is the effective one.
+  let highest: string | null = null;
   for (const raw of records as HorizonOperationRecord[]) {
     if (typeof raw !== "object" || raw === null || typeof raw.type !== "string") {
       throw new PageDecodeError("malformed_data");
@@ -60,9 +62,9 @@ async function fetchBumpTarget(
     if (typeof raw.bump_to !== "string" || !DIGITS.test(raw.bump_to) || BigInt(raw.bump_to) > INT64_MAX) {
       throw new PageDecodeError("malformed_data");
     }
-    return raw.bump_to;
+    if (highest === null || BigInt(raw.bump_to) > BigInt(highest)) highest = raw.bump_to;
   }
-  return null;
+  return highest;
 }
 
 export async function runTransactionSequenceGapAuditor(

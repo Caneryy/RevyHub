@@ -20,7 +20,8 @@ export function classifyGaps(
     if (currentSequence <= previousSequence + 1n) continue;
 
     const bumpTo = previous.successful ? bumpTargets.get(previous.hash) : undefined;
-    const provedBump = bumpTo !== undefined && BigInt(bumpTo) === currentSequence;
+    // bump_sequence sets the account sequence to bump_to, so the next transaction uses bump_to + 1.
+    const provedBump = bumpTo !== undefined && BigInt(bumpTo) + 1n === currentSequence;
     const kind = provedBump
       ? "proved_bump"
       : incompleteEvidence && index === 1
